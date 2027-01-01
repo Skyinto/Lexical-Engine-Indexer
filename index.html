@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Lexical Engine Indexer</h1>
+    <input type="text" id="url" placeholder="Insert URL">
+    <input type="text" id="title" placeholder="Create Title">
+    <input type="text" id="desc" placeholder="Create Description">
+    <button id="btn">Add</button>
+    <br/>
+    <br/>
+    <input type="text" id="searchInput" placeholder="Search...">
+    <br/>
+    <br/>
+    <div class="items" id="searchResults">
+        <div class="box">
+            <h2>Title 1</h2>
+            <p>Description for item 1.</p>
+        </div>
+        <div class="box">
+            <h2>crep</h2>
+            <p>Descri</p>
+        </div>
+        <div class="box">
+            <h2>Tgor</h2>
+            <p>Dvjvbvjbvj.</p>
+        </div>
+    </div>
+
+    <script>
+
+        const urlText = document.querySelector('#url');
+        const title = document.querySelector('#title');
+        const desc = document.querySelector('#desc');
+        const btn = document.querySelector('#btn');
+
+        const searchInput = document.querySelector('#searchInput');
+
+        const searchResults = document.querySelector('#searchResults');
+
+        function displayBoxes(e){
+            const val = e.target.value.trim().toLowerCase();
+
+            const x = [];
+            Array.from(searchResults.children).forEach(box=>{
+                
+                Array.from(box.children).forEach(el=>{
+                    const splitSearch = val.split(" ");
+                    splitSearch.forEach(ss=>{
+                        console.log(el.innerHTML.toLowerCase().trim(),ss,300)
+                        if(el.innerHTML.toLowerCase().replace(/[^\w\s]|_/g, "").replace(/\s+/g, " ").trim() == ss) x.push(box);
+                    else
+                        return;
+                    })
+                    
+
+                })
+            })
+            console.log(x)
+        }
+        async function addBox(){
+            const id = urlText.value.trim();
+            const titleValue = title.value.trim();
+            const body = desc.value.trim();
+
+            if (!id || !titleValue || !body) return;
+            const api = await fetch("/documents",{
+                
+            })
+            try {
+                const res = await fetch("http://localhost:3000/documents",{
+                method:"POST",
+                headers: { "Content-Type": "application/json" },
+                body:JSON.stringify({ url:id, title: titleValue, body:body })
+                })
+
+                const data = await api.json();
+                if(!res.ok) throw new Error(data.error || "Could not add document");
+            }
+            catch(e){
+                console.log("Could not add document:", e)
+            }
+            try {
+                const res = await fetch("http://localhost:3000/documents",{
+                method:"GET",
+                headers: { "Content-Type": "application/json" },
+                })
+                const data = await api.json();
+                if(!res.ok) throw new Error(data.error || "Could not add document");
+
+            const box = document.createElement("div");
+            box.setAttribute("class", "box");
+            const h2 = document.createElement("h2");
+            h2.textContent = data.title;
+            const p = document.createElement("p");
+            p.textContent = data.body;
+
+            box.appendChild(h2, p);
+            searchResults.appendChild(box);
+            }
+catch(e){
+                console.log("Could not add document:", e)
+
+}
+        }
+        searchInput.addEventListener("input",displayBoxes);
+        btn.addEventListener("click", addBox);
+    </script>
+</body>
+</html>
